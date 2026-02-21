@@ -263,3 +263,74 @@ Username: streetlives
 Password: password
 ```
 
+
+
+# Auto-approval + merge procedure (Codex + QA)
+
+### Overview
+
+We use different approval requirements depending on the repo:
+
+* **`yourpeer.nyc`**: **2 approvers required**
+
+  1. **Code review approval** (can be **Codex** *or* a human reviewer)
+  2. **QA approval** (currently **human-in-the-loop**, typically Adam or another team member)
+
+* **`streetlives-api`** and **`streetlives-web`**: **1 approver required**
+
+  * **Code review approval** (can be **Codex** *or* a human reviewer)
+
+## Why the requirements differ
+
+### `yourpeer.nyc` (2 approvals)
+
+`yourpeer.nyc` uses **Heroku**, which automatically deploys a per-PR environment (“review app”). That means we can do QA against the PR’s deployed site before merging, so we require a dedicated QA approval.
+
+### `streetlives-api` (1 approval) and `streetlives-web` (1 approval)
+
+We **don’t yet** have automated per-PR “review app” environments for these repos. QA often has to happen in shared/dev environments, so we currently require **code review only**, and we can automate that approval via Codex.
+
+
+## Step-by-step procedure
+
+### `yourpeer.nyc` PRs (2 approvals)
+
+1. **Open a PR**
+2. **Get code review approval**
+
+   * Preferably via **Codex auto-approval** (or a human reviewer)
+3. **QA the deployed PR environment**
+
+   * For now, QA is done by **Adam or another team member**
+   * This is the required “human-in-the-loop” step today
+4. **Get QA approval**
+5. **Merge once both approvals are present**
+
+**Future goal:** automate QA using **AI-driven testing (Playwright MCP)**, so QA approval can eventually be automated too.
+
+### `streetlives-api` and `streetlives-web` PRs (1 approval)
+
+1. **Open a PR**
+2. **Get code review approval**
+
+   * Preferably via **Codex auto-approval** (or a human reviewer)
+3. **Merge to `develop`/`master` once approved**
+
+## What happens after merge (auto-deploy destinations)
+
+Merges to `main` / `master` / `develop` automatically deploy to test environments:
+
+* **`yourpeer.nyc` →** `test.yourpeer.nyc`
+* **`streetlives-web` →** `test.gogetta.nyc`
+* **`streetlives-api` →** `https://w6pkliozjh.execute-api.us-east-1.amazonaws.com/Stage/`
+
+## Practical guidance
+
+* If you’re working in **`yourpeer.nyc`**, your fastest path is:
+
+  * **Get Codex code-review approval**, then
+  * **Request QA approval** from Adam (or another teammate), based on the deployed review environment.
+* If you’re working in **`streetlives-api`** or **`streetlives-web`**, aim for:
+
+  * **Codex code-review approval**, then merge once approved.
+
